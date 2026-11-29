@@ -1,0 +1,7 @@
+# Dependencias del analisis exploratorio (analysis/exploratorio.py, seccion B6:
+# regresion logistica mixta). Los contrastes confirmatorios (stats.py,
+# confirmatorio.py, analyze.py) no las usan: solo la biblioteca estandar.
+# Versiones con las que se reprodujo la Tabla 4.26 (Python 3.10.12, imagen
+# mcr.microsoft.com/playwright:v1.48.2-jammy).
+numpy==2.2.6
+scipy==1.15.3

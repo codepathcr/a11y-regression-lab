@@ -473,6 +473,44 @@ def main() -> None:
     say("  La muestra completa esta en exploratorio-muestra-cualitativa.txt.")
     say()
 
+    # --- B8 -----------------------------------------------------------------
+    head("B8. TASA DE FALSOS POSITIVOS CON INTERVALO POR CONGLOMERADO (4 000 replicas, semilla 7)")
+    say("  TFP = FP / (FP + VN) sobre respuestas puntuadas. El intervalo remuestrea las diez")
+    say("  aplicaciones, con el mismo procedimiento que el F1 de A2. Sistema completo: los 76")
+    say("  pares, incluidos los que resuelve la compuerta. Con divergencia: los 58 pares que")
+    say("  llegan al modelo. Con diez conglomerados los intervalos son inestables.")
+    report["fpr_ci"] = {}
+    div_set = set(div)
+
+    def fpr_of(sample: list[dict]) -> float:
+        fp = sum(1 for r in sample if r["score"]["outcome"] == "false-positive")
+        tn = sum(1 for r in sample if r["score"]["outcome"] == "true-negative")
+        return fp / (fp + tn) if fp + tn else 0.0
+
+    def fpr_ci(name: str, scope: str, keep) -> None:
+        for s in STRATEGIES:
+            clusters: dict[str, list[dict]] = collections.defaultdict(list)
+            for r in rows:
+                if r.get("score") and r["strategy"] == s and keep(r):
+                    clusters[r["app"]].append(r)
+            boot = st.cluster_bootstrap(clusters, fpr_of)
+            report["fpr_ci"][f"{scope}/{name}/{s}"] = {"observed": boot.observed, "low": boot.low, "high": boot.high}
+            say(f"  {scope:14s} {name:14s} {s:11s} TFP {boot.observed:.3f}  [{boot.low:.3f}; {boot.high:.3f}]")
+
+    fpr_ci("agregado", "sistema", lambda r: True)
+    fpr_ci("agregado", "con divergencia", lambda r: pair_of(r) in div_set)
+    for m in MODELS:
+        fpr_ci(m, "con divergencia", lambda r, mm=m: r["model"] == mm and pair_of(r) in div_set)
+
+    rule_clusters: dict[str, list[bool]] = collections.defaultdict(list)
+    for p in pairs:
+        if label[p] != "positive":
+            rule_clusters[p[0]].append(p in div_set)
+    rule = st.cluster_bootstrap(rule_clusters, lambda sample: sum(sample) / len(sample))
+    report["fpr_ci"]["sistema/referencia/regla de la compuerta"] = {"observed": rule.observed, "low": rule.low, "high": rule.high}
+    say(f"  {'sistema':14s} {'referencia':14s} {'compuerta':11s} TFP {rule.observed:.3f}  [{rule.low:.3f}; {rule.high:.3f}]")
+    say()
+
     OUT.mkdir(exist_ok=True)
     (OUT / "exploratorio-muestra-cualitativa.txt").write_text("\n".join(sample_lines) + "\n", encoding="utf8")
     (OUT / "exploratorio-full.txt").write_text("\n".join(lines) + "\n", encoding="utf8")

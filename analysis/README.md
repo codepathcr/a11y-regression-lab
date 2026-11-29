@@ -36,9 +36,12 @@ python3 analysis/confirmatorio.py
   `out/exploratorio-full.txt`, `.json` y `out/exploratorio-muestra-cualitativa.txt`.
   El análisis mixto requiere `numpy` y `scipy`; sin ellos, esa sección se omite
   y el resto se calcula igual.
+  Versiones fijadas en `analysis/requirements-exploratorio.txt` (numpy 2.2.6,
+  scipy 1.15.3, Python 3.10.12). En la imagen del estudio falta `pip`; se instala
+  antes con `apt-get update && apt-get install -y python3-pip`.
 
 ```bash
-pip install numpy scipy
+pip install -r analysis/requirements-exploratorio.txt
 python3 analysis/exploratorio.py
 ```
 

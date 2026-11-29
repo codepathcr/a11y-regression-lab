@@ -236,3 +236,30 @@ B7. LECTURA CUALITATIVA: MUESTRA Y CONTEOS DE APOYO
   Phi 3.5, falsos positivos, tres estrategias: 12 de 33 respuestas
   La muestra completa esta en exploratorio-muestra-cualitativa.txt.
 
+==============================================================================
+B8. TASA DE FALSOS POSITIVOS CON INTERVALO POR CONGLOMERADO (4 000 replicas, semilla 7)
+==============================================================================
+  TFP = FP / (FP + VN) sobre respuestas puntuadas. El intervalo remuestrea las diez
+  aplicaciones, con el mismo procedimiento que el F1 de A2. Sistema completo: los 76
+  pares, incluidos los que resuelve la compuerta. Con divergencia: los 58 pares que
+  llegan al modelo. Con diez conglomerados los intervalos son inestables.
+  sistema        agregado       static      TFP 0.315  [0.177; 0.472]
+  sistema        agregado       state-diff  TFP 0.178  [0.109; 0.237]
+  sistema        agregado       trace-diff  TFP 0.128  [0.056; 0.199]
+  con divergencia agregado       static      TFP 0.328  [0.163; 0.500]
+  con divergencia agregado       state-diff  TFP 0.381  [0.222; 0.531]
+  con divergencia agregado       trace-diff  TFP 0.279  [0.123; 0.429]
+  con divergencia llama31-8b     static      TFP 0.188  [0.000; 0.417]
+  con divergencia llama31-8b     state-diff  TFP 0.688  [0.375; 1.000]
+  con divergencia llama31-8b     trace-diff  TFP 0.375  [0.077; 0.692]
+  con divergencia mistral-nemo   static      TFP 0.500  [0.188; 0.812]
+  con divergencia mistral-nemo   state-diff  TFP 0.000  [0.000; 0.000]
+  con divergencia mistral-nemo   trace-diff  TFP 0.062  [0.000; 0.214]
+  con divergencia phi35          static      TFP 0.538  [0.222; 0.818]
+  con divergencia phi35          state-diff  TFP 0.733  [0.412; 1.000]
+  con divergencia phi35          trace-diff  TFP 0.615  [0.308; 0.909]
+  con divergencia qwen25-7b      static      TFP 0.125  [0.000; 0.375]
+  con divergencia qwen25-7b      state-diff  TFP 0.125  [0.000; 0.375]
+  con divergencia qwen25-7b      trace-diff  TFP 0.125  [0.000; 0.375]
+  sistema        referencia     compuerta   TFP 0.471  [0.441; 0.500]
+
