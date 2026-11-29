@@ -26,6 +26,8 @@ Parte B, analisis exploratorios:
       instalados, la seccion se omite y se avisa.
   B7  muestra de respuestas erroneas para la lectura cualitativa (semilla 7)
       y conteos de apoyo
+  B8  tasa de falsos positivos con intervalo por conglomerado
+  B9  sensibilidad de F1 y TFP al par discutible a07-perfil/n01
 
 Escribe analysis/out/exploratorio-full.txt y .json, y la muestra de la lectura
 cualitativa en analysis/out/exploratorio-muestra-cualitativa.txt.
@@ -509,6 +511,36 @@ def main() -> None:
     rule = st.cluster_bootstrap(rule_clusters, lambda sample: sum(sample) / len(sample))
     report["fpr_ci"]["sistema/referencia/regla de la compuerta"] = {"observed": rule.observed, "low": rule.low, "high": rule.high}
     say(f"  {'sistema':14s} {'referencia':14s} {'compuerta':11s} TFP {rule.observed:.3f}  [{rule.low:.3f}; {rule.high:.3f}]")
+    say()
+
+    # --- B9 -----------------------------------------------------------------
+    head("B9. SENSIBILIDAD AL PAR DISCUTIBLE a07-perfil/n01")
+    report["b9"] = {"par_discutible": {}}
+
+    say("  a07-perfil/n01-benign-better-label (el manifiesto lo califica de discutible).")
+    say("  Tres lecturas: etiqueta actual (sin regresion), excluido, y")
+    say("  reetiquetado como regresion. Sistema completo, 76 pares.")
+    pd_key = ("a07-perfil", "n01-benign-better-label")
+
+    def relabel(r: dict, mode: str):
+        if pair_of(r) != pd_key:
+            return r
+        if mode == "excluir":
+            return None
+        o = r["score"]["outcome"]
+        new = {"false-positive": "true-positive", "true-negative": "false-negative"}.get(o, o)
+        return {**r, "label": "positive", "score": {**r["score"], "outcome": new}}
+
+    for strat in STRATEGIES:
+        base = [r for r in rows if r.get("score") and r["strategy"] == strat]
+        for mode in ("actual", "excluir", "positivo"):
+            cur = base if mode == "actual" else [x for x in (relabel(r, mode) for r in base) if x is not None]
+            fp = sum(1 for r in cur if r["score"]["outcome"] == "false-positive")
+            tn = sum(1 for r in cur if r["score"]["outcome"] == "true-negative")
+            tfp = fp / (fp + tn) if fp + tn else 0.0
+            f1 = f1_of(cur)
+            report["b9"]["par_discutible"][f"{strat}/{mode}"] = {"tfp": tfp, "f1": f1}
+            say(f"  {strat:11s} {mode:9s} TFP {tfp:.3f}  F1 {f1:.3f}")
     say()
 
     OUT.mkdir(exist_ok=True)

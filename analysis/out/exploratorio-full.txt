@@ -263,3 +263,19 @@ B8. TASA DE FALSOS POSITIVOS CON INTERVALO POR CONGLOMERADO (4 000 replicas, sem
   con divergencia qwen25-7b      trace-diff  TFP 0.125  [0.000; 0.375]
   sistema        referencia     compuerta   TFP 0.471  [0.441; 0.500]
 
+==============================================================================
+B9. SENSIBILIDAD AL PAR DISCUTIBLE a07-perfil/n01
+==============================================================================
+  a07-perfil/n01-benign-better-label (el manifiesto lo califica de discutible).
+  Tres lecturas: etiqueta actual (sin regresion), excluido, y
+  reetiquetado como regresion. Sistema completo, 76 pares.
+  static      actual    TFP 0.315  F1 0.315
+  static      excluir   TFP 0.317  F1 0.317
+  static      positivo  TFP 0.317  F1 0.318
+  state-diff  actual    TFP 0.178  F1 0.690
+  state-diff  excluir   TFP 0.168  F1 0.694
+  state-diff  positivo  TFP 0.168  F1 0.694
+  trace-diff  actual    TFP 0.128  F1 0.764
+  trace-diff  excluir   TFP 0.116  F1 0.769
+  trace-diff  positivo  TFP 0.116  F1 0.767
+
